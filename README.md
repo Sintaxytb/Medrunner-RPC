@@ -49,6 +49,9 @@ npm start
 
 Only your own aggregate status is displayed. No client names, locations or mission details are ever shown. Your API key is never logged or sent anywhere except the Medrunner API.
 
+> [!WARNING]
+> **Built with AI assistance (Claude).** Review the code before running it, especially anything that touches your API key. **Do NOT trust random projects that you don't understand, could be malware !**
+
 ## Troubleshooting
 
 - **Nothing shows in Discord:** check Settings → Activity Privacy, make sure you're not Invisible, and run the script on the machine where the Discord desktop app is open.
