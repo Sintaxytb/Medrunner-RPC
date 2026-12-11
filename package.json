@@ -1,0 +1,17 @@
+{
+  "name": "medrunner-node",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@medrunner/api-client": "^0.6.3",
+    "@xhayper/discord-rpc": "^1.5.1"
+  }
+}
