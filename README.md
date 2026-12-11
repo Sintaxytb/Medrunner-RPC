@@ -1,5 +1,8 @@
 # Discord Rich Presence, Medrunner
 
+> [!NOTE]
+> **Alpha:** this project is in an early stage. Expect rough edges and breaking changes, and the Medrunner API may change without notice. Bug reports and feedback are welcome via [issues](https://github.com/Sintaxytb/Medrunner-RPC/issues).
+
 Discord Rich Presence for [Medrunner](https://www.medrunner.space) staff members. It reads your profile through the official [Medrunner API](https://medrunner.dev) and shows it on your Discord profile, updating live.
 
 > Unofficial community project, not affiliated with or endorsed by Medrunner Services or Discord.
