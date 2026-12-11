@@ -14,7 +14,7 @@ function roleText(p) {
   return cls ?? (roleNames(p?.roles).includes("Staff") ? "Staff" : "Medrunner");
 }
 
-const CLIENT_ID = "1580191148784230443";
+const CLIENT_ID = "COPY APP_ID HERE";
 const api = MedrunnerApiClient.buildClient({ refreshToken: process.env.MEDRUNNER_API_KEY });
 
 const rpc = new Client({ clientId: CLIENT_ID });
