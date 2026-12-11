@@ -29,7 +29,7 @@ Updates arrive in real time through the API's WebSocket (`PersonUpdate` event), 
 git clone https://github.com/Sintaxytb/Medrunner-RPC.git
 cd Medrunner-RPC
 npm install
-cp .env.example .env     # then paste your API key into .env
+cp env.example .env     # then paste your API key into .env with nano .env or the preffered editor of choice.
 ```
 
 Edit `presence.js` and set `CLIENT_ID` to your Discord application ID. In the developer portal under **Rich Presence → Art Assets**, upload a square image named `medrunner` for the large icon.
@@ -64,6 +64,7 @@ Only your own aggregate status is displayed. No client names, locations or missi
 - **You can't see your own buttons:** Discord hides them from you; check from another account.
 - **`INVALID_PAYLOAD`:** a text field is too long (labels 32, details/state 128 characters).
 - **Image shows a "?":** the art asset name doesn't match `largeImageKey`, or it hasn't propagated yet.
+- **Tested on:** Linux Mint, and Arch linux (should work everywhere, very basic script)
 
 ## License
 
