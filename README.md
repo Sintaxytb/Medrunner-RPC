@@ -30,6 +30,7 @@ git clone https://github.com/Sintaxytb/Medrunner-RPC.git
 cd Medrunner-RPC
 npm install
 cp env.example .env     # then paste your API key into .env with nano .env or the preffered editor of choice.
+nano presence.js        # then paste the App ID from the bot (discord developpers portal)
 ```
 
 Edit `presence.js` and set `CLIENT_ID` to your Discord application ID. In the developer portal under **Rich Presence → Art Assets**, upload a square image named `medrunner` for the large icon.
