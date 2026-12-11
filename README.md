@@ -1,4 +1,4 @@
-# medrunner-discord-presence
+# Discord Rich Presence, Medrunner
 
 Discord Rich Presence for [Medrunner](https://www.medrunner.space) staff members. It reads your profile through the official [Medrunner API](https://medrunner.dev) and shows it on your Discord profile, updating live.
 
