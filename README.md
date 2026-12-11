@@ -51,8 +51,8 @@ Only your own aggregate status is displayed. No client names, locations or missi
 
 > [!WARNING]
 > **Built with AI assistance (Claude).** Review the code before running it, especially anything that touches your API key.
->
-> [!WARNING]
+
+> [!IMPORTANT]
 > **Do NOT trust random projects that you don't understand, could be malware !**
 
 ## Troubleshooting
