@@ -23,8 +23,8 @@ Updates arrive in real time through the API's WebSocket (`PersonUpdate` event), 
 ## Setup
 
 ```bash
-git clone https://github.com/YOUR_USER/medrunner-discord-presence.git
-cd medrunner-discord-presence
+git clone https://github.com/Sintaxytb/Medrunner-RPC.git
+cd Medrunner-RPC
 npm install
 cp .env.example .env     # then paste your API key into .env
 ```
