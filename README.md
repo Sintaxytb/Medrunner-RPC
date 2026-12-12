@@ -33,7 +33,7 @@ npm install
 cp env.example .env     # then paste your API key into .env with nano .env or the preffered editor of choice.
 ```
 
-Edit `presence.js` and set `CLIENT_ID` to your Discord application ID. In the developer portal under **Rich Presence → Art Assets**, upload a square image named `medrunner` for the large icon.
+Then, paste the Medrunner API key, and the Discord application ID in .env  In the developer portal under **Rich Presence → Art Assets**, upload a square image named `medrunner` for the large icon.
 
 ## Run
 
@@ -43,15 +43,31 @@ npm start
 
 ## Configuration
 
-| Setting | Where | Notes |
+Copy `.env.example` to `.env`. All settings are in that file:
+
+| Variable | Default | Notes |
 |---|---|---|
-| `MEDRUNNER_API_KEY` | `.env` | Keep it secret; it's a permanent refresh token |
-| `CLIENT_ID` | `presence.js` | Your Discord application ID |
-| Button labels | `presence.js` | Max 32 characters each, max 2 buttons, https URLs only |
+| `MEDRUNNER_API_KEY` | required | Keep it secret; it's a permanent refresh token |
+| `DISCORD_CLIENT_ID` | required | Your Discord application ID |
+| `SHOW_STATS` | `true` | Lifetime rescues and success rate |
+| `SHOW_DUTY_STATUS` | `false` | **Live.** Broadcasts when you're on duty |
+| `SHOW_CLASS` | `false` | **Live.** Broadcasts your current class |
+| `SHOW_TIMER` | `false` | Shows how long the script has been running |
+| `STATS_REFRESH_MINUTES` | `30` | Minimum 5. Ignored in live mode |
+| `LARGE_IMAGE_KEY` | `medrunner` | Art asset name in your Discord app |
+| `BUTTON1_*` / `BUTTON2_*` | see `.env.example` | Label max 32 characters, https URLs only |
 
 ## Privacy
 
-Only your own aggregate status is displayed. No client names, locations or mission details are ever shown. Your API key is never logged or sent anywhere except the Medrunner API.
+## Privacy
+
+Discord activity is visible on **every server you share with other people**, not just the Medrunner one. Think before enabling anything live:
+
+- `SHOW_DUTY_STATUS` tells anyone watching your profile when you're out on a rescue.
+- `SHOW_CLASS` tells them what role you're playing and could be used to target specific roles.
+- Together over time, live data reveals your activity patterns.
+- `SHOW_TIMER` hints at when you're online.
+
 
 > [!WARNING]
 > **Built with AI assistance (Claude).** Review the code before running it, especially anything that touches your API key.
@@ -66,7 +82,9 @@ Only your own aggregate status is displayed. No client names, locations or missi
 - **`INVALID_PAYLOAD`:** a text field is too long (labels 32, details/state 128 characters).
 - **Image shows a "?":** the art asset name doesn't match `largeImageKey`, or it hasn't propagated yet.
 - **Tested on:** Linux Mint, and Arch linux (should work everywhere, very basic script)
+- **"Missing MEDRUNNER_API_KEY or DISCORD_CLIENT_ID":** fill in both in `.env`.
 
 ## License
 
 This project is covered under the MIT license.
+
