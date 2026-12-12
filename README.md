@@ -1,21 +1,30 @@
 # Discord Rich Presence, Medrunner
 
+> [!IMPORTANT]
+> **Privacy corrections branch (`privacy-defaults`).** This branch changes the defaults after staff raised an OpSec concern about broadcasting live duty status and class on Discord profiles. The project is stats-only by default, and anything live is opt-in. See "About this branch" before enabling any `SHOW_*` flag, and check with staff before using this tool.
+
 > [!NOTE]
-> **Alpha:** this project is in an early stage. Expect rough edges and breaking changes, and the Medrunner API may change without notice. Bug reports and feedback are welcome via [issues](https://github.com/Sintaxytb/Medrunner-RPC/issues).
-> Please use [Gitmoji](https://gitmoji.dev/) when doing a commit.
+> **Alpha:** this project is in an early stage. Expect rough edges and breaking changes, and the Medrunner API may change without notice.
 
 Discord Rich Presence for [Medrunner](https://www.medrunner.space) staff members. It reads your profile through the official [Medrunner API](https://medrunner.dev) and shows it on your Discord profile, updating live.
 
 > Unofficial community project, not affiliated with or endorsed by Medrunner Services or Discord.
 
+> [!WARNING]
+> **Built with AI assistance (Claude).** Review the code before running it, especially anything that touches your API key. This goes for any project you find on GitHub, including this one.
+
 ## What it shows
 
-- **Status:** on a rescue operation, standing by, or off duty
-- **Class:** your active class (Medic, Security, Pilot, Dispatch...)
-- **Stats:** completed rescues and success rate
-- **Buttons:** links to Medrunner and the API docs
+**By default (stats-only):**
+- Lifetime completed rescues and success rate, refreshed every 30 minutes
+- Buttons linking to Medrunner and the API docs
 
-Updates arrive in real time through the API's WebSocket (`PersonUpdate` event), so there's no polling.
+**Optional, off by default** (these reveal live activity, read [Privacy](#privacy) first):
+- `SHOW_DUTY_STATUS`: on a rescue operation, standing by or off duty
+- `SHOW_CLASS`: your active class (Medic, Security, Pilot, Dispatch...)
+- `SHOW_TIMER`: an elapsed-time counter
+
+Live flags use the API's WebSocket (`PersonUpdate` event). Stats-only mode doesn't open one.
 
 ## Requirements
 
@@ -59,8 +68,6 @@ Copy `.env.example` to `.env`. All settings are in that file:
 
 ## Privacy
 
-## Privacy
-
 Discord activity is visible on **every server you share with other people**, not just the Medrunner one. Think before enabling anything live:
 
 - `SHOW_DUTY_STATUS` tells anyone watching your profile when you're out on a rescue.
@@ -68,12 +75,21 @@ Discord activity is visible on **every server you share with other people**, not
 - Together over time, live data reveals your activity patterns.
 - `SHOW_TIMER` hints at when you're online.
 
+  ## About the `privacy-defaults` branch
 
-> [!WARNING]
-> **Built with AI assistance (Claude).** Review the code before running it, especially anything that touches your API key.
+This branch addresses feedback from Medrunner staff and is intended to replace the behavior on `main` once reviewed.
 
-> [!IMPORTANT]
-> **Do NOT trust random projects that you don't understand, it could be malware !**
+**Problem:** the earlier version showed live duty status ("on a rescue operation, currently on-grid"), the active class (Medic, Security, Pilot, Dispatch...) and an elapsed timer on the user's Discord profile, visible on every server they share. That could reveal when someone is out on a rescue, what role they play, and their activity patterns over time.
+
+**Changes:**
+- Stats-only by default (lifetime rescues and success rate, refreshed every 30 minutes, no WebSocket)
+- Live duty status, class and timer are opt-in flags, off by default
+- The "Staff" role fallback is removed
+- All settings moved to `.env`, and `DISCORD_CLIENT_ID` is no longer hard-coded
+- Input limits enforced, and errors are caught instead of crashing
+
+**Upgrading from `main`:** set `DISCORD_CLIENT_ID` in `.env`. Without any `SHOW_*` flags you'll get the stats-only presence.
+
 
 ## Troubleshooting
 
@@ -81,10 +97,13 @@ Discord activity is visible on **every server you share with other people**, not
 - **You can't see your own buttons:** Discord hides them from you; check from another account.
 - **`INVALID_PAYLOAD`:** a text field is too long (labels 32, details/state 128 characters).
 - **Image shows a "?":** the art asset name doesn't match `largeImageKey`, or it hasn't propagated yet.
-- **Tested on:** Linux Mint, and Arch linux (should work everywhere, very basic script)
+- **`Could not connect` / `ENOENT ... discord-ipc-0`:** Discord isn't running on this machine, or you're on a headless server. Run the script on your desktop.
 - **"Missing MEDRUNNER_API_KEY or DISCORD_CLIENT_ID":** fill in both in `.env`.
 
 ## License
 
 This project is covered under the MIT license.
 
+## Contributing
+
+Issues and PRs are welcome. Please use [Gitmoji](https://gitmoji.dev/) in commit messages.
