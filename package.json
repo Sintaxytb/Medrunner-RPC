@@ -1,17 +1,21 @@
 {
-  "name": "medrunner-node",
-  "version": "1.0.0",
-  "description": "",
+  "name": "medrunner-rpc",
+  "version": "0.1.0-alpha",
+  "description": "Discord Rich Presence for Medrunner staff",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node --env-file=.env presence.js"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "@medrunner/api-client": "^0.6.3",
     "@xhayper/discord-rpc": "^1.5.1"
+  },
+  "engines": {
+    "node": ">=20.6"
   }
 }
