@@ -91,3 +91,5 @@ if (CONFIG.live) {
   }, CONFIG.refreshMs);
   console.log(`Presence running (stats-only, refresh ${CONFIG.refreshMs / 60000} min). Ctrl+C to stop.`);
 }
+
+//TODO: fix workaround (the test script is executed directly via node.) because native Node.js test runner (node --test) is currently incompatible with the environment.
