@@ -1,5 +1,6 @@
-import assert from 'node:assert';
+import assert from "node:assert/strict";
+import { test } from "node:test";
 
-// Simple sanity check
-assert.strictEqual(typeof process.env, 'object', 'Environment should be accessible');
-console.log('Sanity check passed.');
+test("environment is accessible", () => {
+  assert.equal(typeof process.env, "object");
+});

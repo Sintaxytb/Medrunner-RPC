@@ -4,7 +4,7 @@
   "description": "Discord Rich Presence for Medrunner staff",
   "main": "index.js",
   "scripts": {
-    "test": "node test-simple.js",
+    "test": "node --test",
     "start": "node --env-file=.env presence.js"
   },
   "keywords": [],
