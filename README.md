@@ -33,13 +33,19 @@ Live flags use the API's WebSocket (`PersonUpdate` event). Stats-only mode doesn
 - A Medrunner API key (Staff Portal → Profile → API Tokens)
 - A Discord application ID (discord.com/developers/applications)
 
+## Features for Reliability
+
+- **Circuit Breaker**: In stats-only mode, after 3 failed refreshes in a row the script skips the next two, then tries again. The last known stats stay on your profile in the meantime.
+- **Graceful Shutdown**: On `SIGINT` (Ctrl+C) or `SIGTERM`, the script closes the Discord RPC and WebSocket connections, then exits within 5 seconds even if one of them fails to close. Press Ctrl+C again to exit at once.
+- **Test Infrastructure**: A basic test suite covers the circuit breaker and the shutdown (run with `npm test`).
+
 ## Setup
 
 ```bash
 git clone https://github.com/Sintaxytb/Medrunner-RPC.git
 cd Medrunner-RPC
 npm install
-cp env.example .env     # then paste your API key into .env with nano .env or the preffered editor of choice.
+cp env.example .env     # then paste your API key into .env
 ```
 
 Then, paste the Medrunner API key, and the Discord application ID in .env  In the developer portal under **Rich Presence → Art Assets**, upload a square image named `medrunner` for the large icon.

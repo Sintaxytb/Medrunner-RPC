@@ -1,5 +1,6 @@
 import { MedrunnerApiClient } from "@medrunner/api-client";
 import { Client } from "@xhayper/discord-rpc";
+import { createCircuitBreaker, createShutdown } from "./reliability.js";
 
 const env = process.env;
 const flag = (name, fallback = false) => {
@@ -42,6 +43,17 @@ const CLASSES = {
 
 const api = MedrunnerApiClient.buildClient({ refreshToken: CONFIG.apiKey });
 const rpc = new Client({ clientId: CONFIG.clientId });
+let ws;
+
+// Based on the refresh interval so that an open breaker really skips refreshes (two of them).
+const breaker = createCircuitBreaker({ cooldownMs: CONFIG.refreshMs * 2.5 });
+const shutdown = createShutdown({
+  steps: [() => ws?.stop(), () => rpc.destroy()],
+  exit: (code) => process.exit(code),
+});
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
+
 const start = new Date();
 const unwrap = (r) => (r && "data" in r && "success" in r ? r.data : r);
 
@@ -77,17 +89,25 @@ function show() {
 }
 
 rpc.on("ready", show);
-await rpc.login();
+try { await rpc.login(); }
+catch (e) {
+  if (!shutdown.isStarted()) throw e;
+  await new Promise(() => {}); // closing the connection rejects login: let shutdown exit
+}
 
 if (CONFIG.live) {
-  const ws = await api.websocket.initialize();
+  ws = await api.websocket.initialize();
   ws.on("PersonUpdate", (p) => { person = unwrap(p); show(); });
   await ws.start();
   console.log("Presence running (LIVE mode). Ctrl+C to stop.");
 } else {
   setInterval(async () => {
-    try { person = unwrap(await api.client.get()); show(); }
-    catch (e) { console.error("refresh failed:", e.message); }
+    if (breaker.isOpen()) return;
+    try { person = unwrap(await breaker.run(() => api.client.get())); show(); }
+    catch (e) {
+      console.error("refresh failed:", e.message);
+      if (breaker.isOpen()) console.error("Too many failures in a row, skipping the next two refreshes.");
+    }
   }, CONFIG.refreshMs);
   console.log(`Presence running (stats-only, refresh ${CONFIG.refreshMs / 60000} min). Ctrl+C to stop.`);
 }
