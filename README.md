@@ -56,8 +56,10 @@ Press Ctrl+C to stop.
 
 - **Circuit breaker:** in stats-only mode, after 3 failed refreshes in a row the script skips the next two, then tries again. The last known stats stay on your profile in the meantime.
 - **Graceful shutdown:** on Ctrl+C (`SIGINT`) or `SIGTERM`, the script closes its Discord and WebSocket connections, then exits within 5 seconds even if one of them fails to close. Press Ctrl+C again to exit at once.
+- **Discord reconnection:** if Discord closes or restarts, the script keeps running and your presence comes back once Discord is open again (it checks every 5 to 60 seconds).
+- **Live updates reconnection:** when the script detects that the WebSocket dropped, it hides your duty status and class so that an old status doesn't linger. A connection that dies silently can take about 30 seconds to detect. Your live status returns once the connection is back and your profile has been fetched again.
 
-The first API call is not covered: if it fails at startup, the script exits with an error.
+Startup is not covered: Discord must be open and the Medrunner API reachable when you launch the script, otherwise it exits with an error.
 
 ## Tests
 
@@ -65,7 +67,7 @@ The first API call is not covered: if it fails at startup, the script exits with
 npm test
 ```
 
-This uses Node's built-in test runner (`node --test`), which picks up the files in `test/`. The tests cover the circuit breaker and the shutdown (`reliability.js`), not the presence display itself. No API key or Discord app is needed.
+This uses Node's built-in test runner (`node --test`), which picks up the files in `test/`. The tests cover the circuit breaker, the shutdown (`reliability.js`) and reconnection (`connections.js`), not the presence display itself. No API key or Discord app is needed.
 
 ## Configuration
 
@@ -105,6 +107,7 @@ This branch addresses feedback from Medrunner staff and is intended to replace t
 - All settings moved to `.env`, and `DISCORD_CLIENT_ID` is no longer hard-coded
 - Input limits enforced, and refresh errors are caught instead of crashing
 - Repeated refresh failures pause API calls, and Ctrl+C closes connections cleanly (see [Reliability](#reliability))
+- Dropped Discord and WebSocket connections are restored, and live status is hidden in the meantime
 - Automated tests, run with `npm test`
 
 **Upgrading from `main`:** set `DISCORD_CLIENT_ID` in `.env`. Without any `SHOW_*` flags you'll get the stats-only presence.

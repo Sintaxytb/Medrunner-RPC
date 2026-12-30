@@ -1,5 +1,6 @@
 import { MedrunnerApiClient } from "@medrunner/api-client";
 import { Client } from "@xhayper/discord-rpc";
+import { createDiscordLink, keepLive } from "./connections.js";
 import { createCircuitBreaker, createShutdown } from "./reliability.js";
 
 const env = process.env;
@@ -42,17 +43,23 @@ const CLASSES = {
 };
 
 const api = MedrunnerApiClient.buildClient({ refreshToken: CONFIG.apiKey });
-const rpc = new Client({ clientId: CONFIG.clientId });
 let ws;
+let liveIsFresh = true; // false while live updates are down: never show an old live status
 
 // Based on the refresh interval so that an open breaker really skips refreshes (two of them).
 const breaker = createCircuitBreaker({ cooldownMs: CONFIG.refreshMs * 2.5 });
 const shutdown = createShutdown({
-  steps: [() => ws?.stop(), () => rpc.destroy()],
+  steps: [() => ws?.stop(), () => discord.close()],
   exit: (code) => process.exit(code),
 });
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
+
+const discord = createDiscordLink({
+  createClient: () => new Client({ clientId: CONFIG.clientId }),
+  onReady: show,
+  isStopped: shutdown.isStarted,
+});
 
 const start = new Date();
 const unwrap = (r) => (r && "data" in r && "success" in r ? r.data : r);
@@ -62,14 +69,14 @@ let person = unwrap(await api.client.get());
 function show() {
   const s = person?.staffStats;
 
-  const details = CONFIG.showDuty
+  const details = CONFIG.showDuty && liveIsFresh
     ? person?.joinedMissions?.length
       ? "On a rescue operation, currently on-grid"
       : person?.active ? "Standing by for alert" : "Off duty"
     : "Medrunner Services";
 
   const parts = [];
-  if (CONFIG.showClass && CLASSES[person?.activeClass]) {
+  if (CONFIG.showClass && liveIsFresh && CLASSES[person?.activeClass]) {
     parts.push(CLASSES[person.activeClass]);
   }
   if (CONFIG.showStats && s) {
@@ -85,11 +92,10 @@ function show() {
     ...(buttons.length && { buttons }),
   };
 
-  rpc.user?.setActivity(activity).catch((e) => console.error("setActivity failed:", e.message));
+  discord.user?.setActivity(activity).catch((e) => console.error("setActivity failed:", e.message));
 }
 
-rpc.on("ready", show);
-try { await rpc.login(); }
+try { await discord.connect(); }
 catch (e) {
   if (!shutdown.isStarted()) throw e;
   await new Promise(() => {}); // closing the connection rejects login: let shutdown exit
@@ -98,6 +104,17 @@ catch (e) {
 if (CONFIG.live) {
   ws = await api.websocket.initialize();
   ws.on("PersonUpdate", (p) => { person = unwrap(p); show(); });
+  keepLive({
+    ws,
+    refresh: async () => {
+      const before = person;
+      const latest = unwrap(await api.client.get());
+      if (person === before) person = latest; // an update received meanwhile is newer
+    },
+    onStale: () => { liveIsFresh = false; show(); },
+    onLive: () => { liveIsFresh = true; show(); },
+    isStopped: shutdown.isStarted,
+  });
   await ws.start();
   console.log("Presence running (LIVE mode). Ctrl+C to stop.");
 } else {
