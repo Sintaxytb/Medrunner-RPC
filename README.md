@@ -33,19 +33,13 @@ Live flags use the API's WebSocket (`PersonUpdate` event). Stats-only mode doesn
 - A Medrunner API key (Staff Portal → Profile → API Tokens)
 - A Discord application ID (discord.com/developers/applications)
 
-## Features for Reliability
-
-- **Circuit Breaker**: In stats-only mode, after 3 failed refreshes in a row the script skips the next two, then tries again. The last known stats stay on your profile in the meantime.
-- **Graceful Shutdown**: On `SIGINT` (Ctrl+C) or `SIGTERM`, the script closes the Discord RPC and WebSocket connections, then exits within 5 seconds even if one of them fails to close. Press Ctrl+C again to exit at once.
-- **Test Infrastructure**: A basic test suite covers the circuit breaker and the shutdown (run with `npm test`).
-
 ## Setup
 
 ```bash
 git clone https://github.com/Sintaxytb/Medrunner-RPC.git
 cd Medrunner-RPC
 npm install
-cp env.example .env     # then paste your API key into .env
+cp .env.example .env     # then paste your API key into .env
 ```
 
 Then, paste the Medrunner API key, and the Discord application ID in .env  In the developer portal under **Rich Presence → Art Assets**, upload a square image named `medrunner` for the large icon.
@@ -56,13 +50,22 @@ Then, paste the Medrunner API key, and the Discord application ID in .env  In th
 npm start
 ```
 
+Press Ctrl+C to stop.
+
+## Reliability
+
+- **Circuit breaker:** in stats-only mode, after 3 failed refreshes in a row the script skips the next two, then tries again. The last known stats stay on your profile in the meantime.
+- **Graceful shutdown:** on Ctrl+C (`SIGINT`) or `SIGTERM`, the script closes its Discord and WebSocket connections, then exits within 5 seconds even if one of them fails to close. Press Ctrl+C again to exit at once.
+
+The first API call is not covered: if it fails at startup, the script exits with an error.
+
 ## Tests
 
 ```bash
 npm test
 ```
 
-This uses Node's built-in test runner (`node --test`), which picks up the files in `test/`. No API key or Discord app is needed.
+This uses Node's built-in test runner (`node --test`), which picks up the files in `test/`. The tests cover the circuit breaker and the shutdown (`reliability.js`), not the presence display itself. No API key or Discord app is needed.
 
 ## Configuration
 
@@ -100,7 +103,9 @@ This branch addresses feedback from Medrunner staff and is intended to replace t
 - Live duty status, class and timer are opt-in flags, off by default
 - The "Staff" role fallback is removed
 - All settings moved to `.env`, and `DISCORD_CLIENT_ID` is no longer hard-coded
-- Input limits enforced, and errors are caught instead of crashing
+- Input limits enforced, and refresh errors are caught instead of crashing
+- Repeated refresh failures pause API calls, and Ctrl+C closes connections cleanly (see [Reliability](#reliability))
+- Automated tests, run with `npm test`
 
 **Upgrading from `main`:** set `DISCORD_CLIENT_ID` in `.env`. Without any `SHOW_*` flags you'll get the stats-only presence.
 
@@ -113,6 +118,8 @@ This branch addresses feedback from Medrunner staff and is intended to replace t
 - **Image shows a "?":** the art asset name doesn't match `largeImageKey`, or it hasn't propagated yet.
 - **`Could not connect` / `ENOENT ... discord-ipc-0`:** Discord isn't running on this machine, or you're on a headless server. Run the script on your desktop.
 - **"Missing MEDRUNNER_API_KEY or DISCORD_CLIENT_ID":** fill in both in `.env`.
+- **"Too many failures in a row, skipping the next two refreshes":** the Medrunner API failed 3 times in a row. The script tries again by itself; if it keeps happening, check your connection and API key.
+- **"Shutdown timed out, exiting anyway":** a connection didn't close within 5 seconds. The script exits anyway, so there's nothing to do.
 
 ## License
 
@@ -120,4 +127,4 @@ This project is covered under the MIT license.
 
 ## Contributing
 
-Issues and PRs are welcome. Please use [Gitmoji](https://gitmoji.dev/) in commit messages.
+Issues and PRs are welcome. Please use [Gitmoji](https://gitmoji.dev/) in commit messages, run `npm test` before opening a PR, and add an entry to [CHANGELOG.md](CHANGELOG.md).
