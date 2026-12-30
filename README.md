@@ -35,9 +35,9 @@ Live flags use the API's WebSocket (`PersonUpdate` event). Stats-only mode doesn
 
 ## Features for Reliability
 
-- **Circuit Breaker**: The script automatically stops API requests for 60 seconds if 3 consecutive failures occur, preventing excessive error log noise or API rate limiting.
-- **Graceful Shutdown**: The script catches `SIGINT` (Ctrl+C) and `SIGTERM` signals to cleanly disconnect the Discord RPC and WebSocket, ensuring the session closes properly.
-- **Test Infrastructure**: A basic testing suite is included to verify the environment configuration (run with `npm test`).
+- **Circuit Breaker**: In stats-only mode, after 3 failed refreshes in a row the script skips the next two, then tries again. The last known stats stay on your profile in the meantime.
+- **Graceful Shutdown**: On `SIGINT` (Ctrl+C) or `SIGTERM`, the script closes the Discord RPC and WebSocket connections, then exits within 5 seconds even if one of them fails to close. Press Ctrl+C again to exit at once.
+- **Test Infrastructure**: A basic test suite covers the circuit breaker and the shutdown (run with `npm test`).
 
 ## Setup
 

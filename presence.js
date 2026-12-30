@@ -1,5 +1,6 @@
 import { MedrunnerApiClient } from "@medrunner/api-client";
 import { Client } from "@xhayper/discord-rpc";
+import { createCircuitBreaker, createShutdown } from "./reliability.js";
 
 const env = process.env;
 const flag = (name, fallback = false) => {
@@ -40,45 +41,23 @@ const CLASSES = {
   9: "QRF", 10: "Logistics",
 };
 
-let circuitBroken = false;
-let consecutiveFailures = 0;
-const MAX_FAILURES = 3;
-
-async function safeApiCall(fn) {
-  if (circuitBroken) return null;
-  try {
-    const res = await fn();
-    consecutiveFailures = 0;
-    return res;
-  } catch (e) {
-    consecutiveFailures++;
-    console.error(`API call failed (${consecutiveFailures}/${MAX_FAILURES}):`, e.message);
-    if (consecutiveFailures >= MAX_FAILURES) {
-      circuitBroken = true;
-      console.error("Circuit breaker opened.");
-      setTimeout(() => { circuitBroken = false; consecutiveFailures = 0; }, 60000);
-    }
-    throw e;
-  }
-}
-
+const api = MedrunnerApiClient.buildClient({ refreshToken: CONFIG.apiKey });
+const rpc = new Client({ clientId: CONFIG.clientId });
 let ws;
-async function shutdown() {
-  console.log("Shutting down...");
-  if (ws) await ws.stop();
-  await rpc.destroy();
-  process.exit(0);
-}
 
+// Based on the refresh interval so that an open breaker really skips refreshes (two of them).
+const breaker = createCircuitBreaker({ cooldownMs: CONFIG.refreshMs * 2.5 });
+const shutdown = createShutdown({
+  steps: [() => ws?.stop(), () => rpc.destroy()],
+  exit: (code) => process.exit(code),
+});
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
 
-const api = MedrunnerApiClient.buildClient({ refreshToken: CONFIG.apiKey });
-const rpc = new Client({ clientId: CONFIG.clientId });
 const start = new Date();
 const unwrap = (r) => (r && "data" in r && "success" in r ? r.data : r);
 
-let person = unwrap(await safeApiCall(() => api.client.get()));
+let person = unwrap(await api.client.get());
 
 function show() {
   const s = person?.staffStats;
@@ -110,7 +89,11 @@ function show() {
 }
 
 rpc.on("ready", show);
-await rpc.login();
+try { await rpc.login(); }
+catch (e) {
+  if (!shutdown.isStarted()) throw e;
+  await new Promise(() => {}); // closing the connection rejects login: let shutdown exit
+}
 
 if (CONFIG.live) {
   ws = await api.websocket.initialize();
@@ -119,8 +102,12 @@ if (CONFIG.live) {
   console.log("Presence running (LIVE mode). Ctrl+C to stop.");
 } else {
   setInterval(async () => {
-    try { person = unwrap(await safeApiCall(() => api.client.get())); show(); }
-    catch (e) { console.error("refresh failed:", e.message); }
+    if (breaker.isOpen()) return;
+    try { person = unwrap(await breaker.run(() => api.client.get())); show(); }
+    catch (e) {
+      console.error("refresh failed:", e.message);
+      if (breaker.isOpen()) console.error("Too many failures in a row, skipping the next two refreshes.");
+    }
   }, CONFIG.refreshMs);
   console.log(`Presence running (stats-only, refresh ${CONFIG.refreshMs / 60000} min). Ctrl+C to stop.`);
 }
