@@ -50,6 +50,14 @@ Then, paste the Medrunner API key, and the Discord application ID in .env  In th
 npm start
 ```
 
+## Tests
+
+```bash
+npm test
+```
+
+This uses Node's built-in test runner (`node --test`), which picks up the files in `test/`. No API key or Discord app is needed.
+
 ## Configuration
 
 Copy `.env.example` to `.env`. All settings are in that file:
